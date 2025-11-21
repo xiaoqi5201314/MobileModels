@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model User {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  username         String            @unique
+  passwordHash     String            @map("password_hash")
+  name             String
+  bio              String?           @db.VarChar(500)
+  avatarUrl        String?           @map("avatar_url") @db.VarChar(2048)
+  refreshTokenHash String?           @map("refresh_token_hash")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  sentRequests     FriendRequest[]   @relation("sentRequests")
+  receivedRequests FriendRequest[]   @relation("receivedRequests")
+  friendshipsA     Friendship[]      @relation("FriendshipUsersA")
+  friendshipsB     Friendship[]      @relation("FriendshipUsersB")
+}
+
+model FriendRequest {
+  id         String               @id @default(cuid())
+  senderId   String               @map("sender_id")
+  receiverId String               @map("receiver_id")
+  status     FriendRequestStatus  @default(PENDING)
+  createdAt  DateTime             @default(now()) @map("created_at")
+  updatedAt  DateTime             @updatedAt @map("updated_at")
+
+  sender   User @relation("sentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("receivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId], map: "unique_friend_request")
+  @@index([receiverId, status], map: "idx_receiver_status")
+}
+
+model Friendship {
+  id        String   @id @default(cuid())
+  userIdA   String   @map("user_id_a")
+  userIdB   String   @map("user_id_b")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  userA User @relation("FriendshipUsersA", fields: [userIdA], references: [id], onDelete: Cascade)
+  userB User @relation("FriendshipUsersB", fields: [userIdB], references: [id], onDelete: Cascade)
+
+  @@unique([userIdA, userIdB], map: "unique_friendship")
+  @@index([userIdA], map: "idx_friendship_user_a")
+  @@index([userIdB], map: "idx_friendship_user_b")
+}
