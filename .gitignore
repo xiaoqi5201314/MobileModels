@@ -1,0 +1,11 @@
+# Node / backend artifacts
+node_modules/
+backend/node_modules/
+backend/.env
+backend/.env.local
+backend/.env.test
+backend/prisma/*.db
+backend/prisma/dev.db-journal
+coverage/
+.vscode/
+.DS_Store

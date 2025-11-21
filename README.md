@@ -10,6 +10,10 @@
 
 [English](README_en.md)
 
+## Backend API
+
+新增的 [`backend/`](backend) 目录包含一个基于 Express + Prisma 的用户/好友管理接口，提供注册、登录、资料维护、搜索、好友请求与列表等能力，使用 MySQL 作为数据源并通过 Vitest + Supertest + Testcontainers 覆盖主要场景。详细部署、迁移命令与请求/响应示例见 [`backend/README.md`](backend/README.md)。
+
 - ✅ 包含
 - ⏹ 仅部分包含
 - ❌ 不包含
